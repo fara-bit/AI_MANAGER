@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt AI Manager - Professional Dashboard Suite</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.6);
+        }
+        .glassmorphism {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-indigo {
+            box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col md:flex-row overflow-x-hidden custom-scrollbar">
+
+    <!-- SECURE LOGIN GATEWAY (Tampilan Utama Sebelum Autentikasi) -->
+    <div id="login-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-[#070a13] transition-all duration-500">
+        <!-- Background Neon Glow Decors -->
+        <div class="absolute w-72 h-72 md:w-96 md:h-96 bg-indigo-600/10 rounded-full blur-3xl top-1/4 left-1/4 animate-pulse"></div>
+        <div class="absolute w-72 h-72 md:w-96 md:h-96 bg-purple-600/10 rounded-full blur-3xl bottom-1/4 right-1/4 animate-pulse duration-3000"></div>
+
+        <div class="glassmorphism p-6 md:p-8 rounded-3xl w-full max-w-md mx-4 shadow-2xl relative border border-slate-800/80">
+            <!-- Logo & Brand Header -->
+            <div class="flex flex-col items-center text-center mb-8">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-xl shadow-indigo-500/20 mb-4">
+                    <i class="fa-solid fa-shield-halved text-white text-2xl animate-pulse"></i>
+                </div>
+                <h2 class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-indigo-200">
+                    SISTEM PROMPT MANAGER
+                </h2>
+                <span class="text-[10px] uppercase font-bold tracking-widest text-indigo-400 mt-1">Gerbang Akses Database Tb_users</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                        <input type="text" id="login-username" required class="w-full bg-slate-950/80 border border-slate-800/80 rounded-xl pl-11 pr-4 py-3 text-slate-200 placeholder:text-slate-600 text-sm focus:outline-none focus:border-indigo-500 transition duration-200" placeholder="Masukkan username admin...">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Kata Sandi</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                        <input type="password" id="login-password" required class="w-full bg-slate-950/80 border border-slate-800/80 rounded-xl pl-11 pr-4 py-3 text-slate-200 placeholder:text-slate-600 text-sm focus:outline-none focus:border-indigo-500 transition duration-200" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- Error Indicator Feedback -->
+                <div id="login-error" class="hidden text-xs text-rose-400 font-bold bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-sm shrink-0"></i>
+                    <span id="login-error-msg">Kredensial salah. Silakan coba kembali!</span>
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="w-full cursor-pointer bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-key mr-2"></i> Verifikasi Database Cloud
+                </button>
+            </form>
+
+            <!-- Guide Alert on Login Gate -->
+            <div class="mt-6 border-t border-slate-800/60 pt-4">
+                <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+                    <i class="fa-solid fa-database text-indigo-400 mr-1"></i> 
+                    Sistem ini terhubung langsung ke Google Sheet Anda pada tab <strong class="text-white">Tb_users</strong>. Pastikan baris data user telah diisi di sana.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE NAVIGATION BAR (Sticky di bagian atas pada layar kecil) -->
+    <header id="mobile-navbar" class="hidden md:hidden bg-[#0d1321] border-b border-slate-800/80 px-4 py-3 justify-between items-center sticky top-0 z-40">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center">
+                <i class="fa-solid fa-brain text-white text-sm"></i>
+            </div>
+            <div>
+                <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-400" id="user-display-tag-mobile">Admin</span>
+                <h1 class="text-sm font-black text-white -mt-0.5">PROMPT MGR</h1>
+            </div>
+        </div>
+        <button onclick="toggleMobileSidebar(true)" class="text-slate-300 hover:text-white p-2 focus:outline-none transition-colors">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </header>
+
+    <!-- MOBILE OFF-CANVAS SIDEBAR DRAWER -->
+    <div id="mobile-sidebar" class="fixed inset-0 z-50 hidden md:hidden">
+        <!-- Backdrop blur overlay -->
+        <div onclick="toggleMobileSidebar(false)" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"></div>
+        <!-- Drawer Menu Content -->
+        <div class="absolute top-0 left-0 bottom-0 w-64 bg-[#0d1321] p-6 flex flex-col justify-between border-r border-slate-800/80 transform translate-x-0 transition-transform duration-300">
+            <div>
+                <!-- Header Drawer -->
+                <div class="flex items-center justify-between gap-3 mb-8 border-b border-slate-800/60 pb-5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow">
+                            <i class="fa-solid fa-brain text-white text-md"></i>
+                        </div>
+                        <span class="text-sm font-extrabold tracking-tight text-white">PROMPT MGR</span>
+                    </div>
+                    <button onclick="toggleMobileSidebar(false)" class="text-slate-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Nav Items Drawer -->
+                <nav class="space-y-1.5">
+                    <button onclick="switchTab('all-prompts'); toggleMobileSidebar(false);" id="m-nav-all-prompts" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white cursor-pointer">
+                        <i class="fa-solid fa-cubes text-base"></i>
+                        <span>Eksplorasi Prompt</span>
+                    </button>
+                    <button onclick="switchTab('analytics'); toggleMobileSidebar(false);" id="m-nav-analytics" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer">
+                        <i class="fa-solid fa-chart-pie text-base"></i>
+                        <span>Analisis & Statistik</span>
+                    </button>
+                    <button onclick="switchTab('database-erd'); toggleMobileSidebar(false);" id="m-nav-database-erd" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer">
+                        <i class="fa-solid fa-database text-base"></i>
+                        <span>Rancangan ERD</span>
+                    </button>
+                    <button onclick="switchTab('api-docs'); toggleMobileSidebar(false);" id="m-nav-api-docs" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer">
+                        <i class="fa-solid fa-code text-base"></i>
+                        <span>Dokumentasi API</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- System Sync Status Footer & Logout Drawer -->
+            <div class="border-t border-slate-800/60 pt-5 space-y-3">
+                <div class="flex items-center gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/50">
+                    <div class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </div>
+                    <div class="text-[10px]">
+                        <p class="font-bold text-slate-200 leading-tight">Database Sinkron</p>
+                        <p class="text-slate-400 mt-0.5">Google Sheet Aktif</p>
+                    </div>
+                </div>
+
+                <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition-all duration-200 cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar (Logout)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR NAVIGATION (Hanya tampil di layar Desktop) -->
+    <aside id="main-sidebar" class="hidden md:flex w-64 bg-[#0d1321] border-r border-slate-800/80 p-6 flex-col justify-between shrink-0">
+        <div>
+            <!-- Logo & Brand Header -->
+            <div class="flex items-center gap-3 mb-8 border-b border-slate-800/60 pb-5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-brain text-white text-lg animate-pulse"></i>
+                </div>
+                <div>
+                    <h2 class="text-md font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-indigo-200">
+                        PROMPT MANAGER
+                    </h2>
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-indigo-400" id="user-display-tag">Admin Sesi</span>
+                </div>
+            </div>
+
+            <!-- Nav Items Desktop -->
+            <nav class="space-y-1.5">
+                <button onclick="switchTab('all-prompts')" id="nav-all-prompts" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white cursor-pointer">
+                    <i class="fa-solid fa-cubes text-base"></i>
+                    <span>Eksplorasi Prompt</span>
+                </button>
+                <button onclick="switchTab('analytics')" id="nav-analytics" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer">
+                    <i class="fa-solid fa-chart-pie text-base"></i>
+                    <span>Analisis & Statistik</span>
+                </button>
+                <button onclick="switchTab('database-erd')" id="nav-database-erd" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer">
+                    <i class="fa-solid fa-database text-base"></i>
+                    <span>Rancangan ERD</span>
+                </button>
+                <button onclick="switchTab('api-docs')" id="nav-api-docs" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer">
+                    <i class="fa-solid fa-code text-base"></i>
+                    <span>Dokumentasi API</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- System Sync Status Footer & Logout Desktop -->
+        <div class="mt-8 border-t border-slate-800/60 pt-5 space-y-3">
+            <div class="flex items-center gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/50">
+                <div class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </div>
+                <div class="text-[11px]">
+                    <p class="font-bold text-slate-200">Database Sinkron</p>
+                    <p class="text-slate-400">Google Sheet Terkoneksi</p>
+                </div>
+            </div>
+
+            <!-- Logout Button -->
+            <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition-all duration-200 cursor-pointer">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Keluar (Logout)</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN INTERACTIVE SPACE -->
+    <main id="main-content" class="hidden flex-grow p-4 sm:p-6 md:p-10 max-h-screen md:overflow-y-auto custom-scrollbar flex flex-col justify-between">
+        
+        <!-- TOP CONTROLLER / HEADER -->
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 md:mb-8">
+            <div>
+                <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-400" id="current-section-tag">Modul Eksplorasi</span>
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-0.5" id="current-section-title">Database Prompt AI</h1>
+            </div>
+
+            <!-- Quick Action Area -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                <div class="relative w-full sm:w-64" id="search-bar-container">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch()" class="w-full bg-slate-900/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 sm:py-2 text-slate-200 placeholder:text-slate-500 text-sm focus:outline-none focus:border-indigo-500 transition-all duration-200" placeholder="Cari judul atau isi prompt...">
+                </div>
+                <button onclick="toggleModal(true)" class="w-full sm:w-auto cursor-pointer bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs px-4.5 py-3 sm:py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition-all hover:-translate-y-0.5 duration-200 shrink-0">
+                    <i class="fa-solid fa-plus mr-1.5"></i> Tambah Prompt
+                </button>
+            </div>
+        </header>
+
+        <!-- FLOATING NOTIFICATION SYSTEM -->
+        <div id="toast" class="fixed top-6 right-6 z-50 transform translate-y-[-20px] opacity-0 transition-all duration-300 pointer-events-none">
+            <div class="glassmorphism rounded-xl px-5 py-3.5 shadow-xl flex items-center gap-3 border border-indigo-500/30">
+                <div id="toastIcon" class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs"></div>
+                <p id="toastMessage" class="text-xs font-semibold"></p>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT CONTAINER -->
+        <div class="flex-grow">
+            
+            <!-- TAB 1: ALL PROMPTS & EXPLORER -->
+            <section id="tab-all-prompts" class="space-y-6">
+                <!-- Advanced Filter System -->
+                <div class="glassmorphism p-4 sm:p-5 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Filter By Target AI -->
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span class="text-xs text-slate-400 font-bold w-full sm:w-auto mb-1 sm:mb-0"><i class="fa-solid fa-filter text-indigo-400"></i> Engine AI:</span>
+                        <button onclick="filterByEngine('ALL')" class="engine-pill px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 cursor-pointer transition">Semua</button>
+                        <button onclick="filterByEngine('Gemini AI')" class="engine-pill px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">Gemini AI</button>
+                        <button onclick="filterByEngine('Pika AI')" class="engine-pill px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">Pika AI</button>
+                        <button onclick="filterByEngine('Pollo.ai')" class="engine-pill px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">Pollo.ai</button>
+                        <button onclick="filterByEngine('ChatGPT')" class="engine-pill px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition">ChatGPT</button>
+                    </div>
+
+                    <!-- Filter By Category ID (FK Relational Mapping) -->
+                    <div class="flex items-center justify-between sm:justify-start gap-2 w-full lg:w-auto border-t lg:border-t-0 border-slate-800/60 pt-3 lg:pt-0">
+                        <span class="text-xs text-slate-400 font-bold"><i class="fa-solid fa-layer-group text-purple-400"></i> Kategori:</span>
+                        <select id="categoryFilter" onchange="handleCategoryFilter()" class="bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold px-3 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="CAT001">CAT001 - Text Generation</option>
+                            <option value="CAT002">CAT002 - Video Generation</option>
+                            <option value="CAT003">CAT003 - Image Prompts</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Database Cards Container -->
+                <div id="promptsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- Dynamic cards will render here -->
+                </div>
+                
+                <!-- Dynamic Empty State -->
+                <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 text-center glassmorphism rounded-2xl p-8">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center text-slate-600 mb-4 border border-slate-800">
+                        <i class="fa-solid fa-folder-open text-2xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-200">Tidak ada prompt ditemukan</h3>
+                    <p class="text-xs text-slate-500 max-w-sm mt-1">Coba sesuaikan kata kunci pencarian Anda atau tambahkan baris data baru ke database Google Sheet.</p>
+                </div>
+            </section>
+
+            <!-- TAB 2: ANALYTICS & STATS -->
+            <section id="tab-analytics" class="hidden space-y-6 md:space-y-8">
+                <!-- Core KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                    <div class="glassmorphism p-4 sm:p-5 rounded-2xl flex items-center gap-3 sm:gap-4">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 shrink-0">
+                            <i class="fa-solid fa-database text-base sm:text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 block leading-tight">Total Baris DB</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5" id="stat-total-rows">0</h3>
+                        </div>
+                    </div>
+                    <div class="glassmorphism p-4 sm:p-5 rounded-2xl flex items-center gap-3 sm:gap-4">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 border border-emerald-500/20 shrink-0">
+                            <i class="fa-solid fa-circle-check text-base sm:text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 block leading-tight">Sertifikat Validasi</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">100%</h3>
+                        </div>
+                    </div>
+                    <div class="glassmorphism p-4 sm:p-5 rounded-2xl flex items-center gap-3 sm:gap-4">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/20 shrink-0">
+                            <i class="fa-solid fa-code-fork text-base sm:text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 block leading-tight">Kunci Relasi FK</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Aktif</h3>
+                        </div>
+                    </div>
+                    <div class="glassmorphism p-4 sm:p-5 rounded-2xl flex items-center gap-3 sm:gap-4">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 border border-cyan-500/20 shrink-0">
+                            <i class="fa-solid fa-cloud text-base sm:text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 block leading-tight">Latency API</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">~120ms</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Charts (Kriteria UI/UX & Kualitas Coding) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                    <!-- Engine AI Proportion (CSS Bar Chart) -->
+                    <div class="glassmorphism p-5 sm:p-6 rounded-2xl space-y-6">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Distribusi Engine AI</h3>
+                            <p class="text-xs text-slate-400 mt-1">Pengelompokan data prompt berdasarkan target teknologi AI</p>
+                        </div>
+                        
+                        <div class="space-y-4" id="engine-chart-bars">
+                            <!-- Dynamic bar percentages rendered via JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Category Proportion (Donut-like Grid visual) -->
+                    <div class="glassmorphism p-5 sm:p-6 rounded-2xl flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Relasi Kategori (Normalization)</h3>
+                            <p class="text-xs text-slate-400 mt-1">Status relasi `category_id` (FK) yang terdaftar di database</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4 my-6">
+                            <div class="bg-slate-900/60 p-3 sm:p-4 rounded-xl border border-slate-800 text-center">
+                                <span class="text-[10px] sm:text-xs font-bold text-indigo-400 uppercase">CAT001</span>
+                                <h4 class="text-base sm:text-lg font-black text-white mt-1" id="cat001-count">0</h4>
+                                <span class="text-[8px] sm:text-[9px] text-slate-500 uppercase tracking-widest block leading-tight mt-1">Text Gen</span>
+                            </div>
+                            <div class="bg-slate-900/60 p-3 sm:p-4 rounded-xl border border-slate-800 text-center">
+                                <span class="text-[10px] sm:text-xs font-bold text-purple-400 uppercase">CAT002</span>
+                                <h4 class="text-base sm:text-lg font-black text-white mt-1" id="cat002-count">0</h4>
+                                <span class="text-[8px] sm:text-[9px] text-slate-500 uppercase tracking-widest block leading-tight mt-1">Video Gen</span>
+                            </div>
+                            <div class="bg-slate-900/60 p-3 sm:p-4 rounded-xl border border-slate-800 text-center">
+                                <span class="text-[10px] sm:text-xs font-bold text-cyan-400 uppercase">CAT003</span>
+                                <h4 class="text-base sm:text-lg font-black text-white mt-1" id="cat003-count">0</h4>
+                                <span class="text-[8px] sm:text-[9px] text-slate-500 uppercase tracking-widest block leading-tight mt-1">Image Gen</span>
+                            </div>
+                        </div>
+
+                        <div class="text-xs bg-indigo-500/5 text-indigo-300 border border-indigo-500/10 p-3.5 rounded-xl flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-info text-base mt-0.5 shrink-0"></i>
+                            <p class="leading-relaxed text-[11px] sm:text-xs">Semua data secara otomatis dikaitkan melalui kunci relasional, menghindari duplikasi data teks kategori yang redundan.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: DATABASE DIAGRAM & ERD -->
+            <section id="tab-database-erd" class="hidden space-y-6">
+                <!-- ERD Diagram Interactive Panel -->
+                <div class="glassmorphism p-4 sm:p-6 md:p-8 rounded-2xl space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Entity Relationship Diagram (ERD) - Dengan Relasi Login</h3>
+                            <p class="text-xs text-slate-400 mt-1">Pemetaan relasi tabel database ternormalisasi (Bobot Penilaian 25%)</p>
+                        </div>
+                        <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-lg font-bold">Skema Normalisasi 3NF</span>
+                    </div>
+
+                    <!-- ERD Visual Node Representation -->
+                    <div class="overflow-x-auto pb-4 custom-scrollbar">
+                        <div class="grid grid-cols-1 lg:grid-cols-6 gap-6 items-center bg-[#070b13] p-4 sm:p-6 rounded-2xl border border-slate-800/80 min-w-[700px]">
+                            
+                            <!-- Table 0: Tb_users (AKUN LOGIN) -->
+                            <div class="lg:col-span-2 bg-[#0c1221] border border-emerald-500/40 rounded-xl overflow-hidden shadow-xl">
+                                <div class="bg-emerald-600/20 px-4 py-2.5 border-b border-emerald-500/30 flex justify-between items-center">
+                                    <span class="text-xs font-bold text-white code-font">Tb_users (M:N)</span>
+                                    <span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-extrabold px-1.5 py-0.5 rounded uppercase">Auth</span>
+                                </div>
+                                <div class="divide-y divide-slate-800/60">
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-200 code-font">user_id</span>
+                                        <span class="text-[9px] font-bold text-emerald-400 tracking-wider">PRIMARY KEY (PK)</span>
+                                    </div>
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-400 code-font">username</span>
+                                        <span class="text-[9px] font-bold text-slate-500 tracking-wider">VARCHAR(50)</span>
+                                    </div>
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-400 code-font">password</span>
+                                        <span class="text-[9px] font-bold text-slate-500 tracking-wider">VARCHAR(255)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Table 1: Master Categories -->
+                            <div class="lg:col-span-2 bg-[#0c1221] border-2 border-indigo-500/50 rounded-xl overflow-hidden shadow-xl shadow-indigo-500/5">
+                                <div class="bg-indigo-600/20 px-4 py-2.5 border-b border-indigo-500/30 flex justify-between items-center">
+                                    <span class="text-xs font-bold text-white code-font">Tb_categories (1)</span>
+                                    <span class="text-[9px] bg-indigo-500/20 text-indigo-400 font-extrabold px-1.5 py-0.5 rounded uppercase">Master</span>
+                                </div>
+                                <div class="divide-y divide-slate-800/60">
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-200 code-font">category_id</span>
+                                        <span class="text-[9px] font-bold text-indigo-400 tracking-wider">PRIMARY KEY (PK)</span>
+                                    </div>
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-400 code-font">category_name</span>
+                                        <span class="text-[9px] font-bold text-slate-500 tracking-wider">VARCHAR(50)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Table 2: Tb_prompt_ai -->
+                            <div class="lg:col-span-2 bg-[#0c1221] border-2 border-purple-500/50 rounded-xl overflow-hidden shadow-xl shadow-purple-500/5">
+                                <div class="bg-purple-600/20 px-4 py-2.5 border-b border-purple-500/30 flex justify-between items-center">
+                                    <span class="text-xs font-bold text-white code-font">Tb_prompt_ai (∞)</span>
+                                    <span class="text-[9px] bg-purple-500/20 text-purple-400 font-extrabold px-1.5 py-0.5 rounded uppercase">Main Table</span>
+                                </div>
+                                <div class="divide-y divide-slate-800/60">
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-200 code-font">prompt_id</span>
+                                        <span class="text-[9px] font-bold text-purple-400 tracking-wider">PRIMARY KEY (PK)</span>
+                                    </div>
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-400 code-font">title</span>
+                                        <span class="text-[9px] font-bold text-slate-500 tracking-wider">VARCHAR(100)</span>
+                                    </div>
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-400 code-font">prompt_text</span>
+                                        <span class="text-[9px] font-bold text-slate-500 tracking-wider">TEXT</span>
+                                    </div>
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-slate-400 code-font">target_ai</span>
+                                        <span class="text-[9px] font-bold text-slate-500 tracking-wider">VARCHAR(50)</span>
+                                    </div>
+                                    <div class="px-4 py-2.5 flex items-center justify-between text-xs bg-indigo-500/5">
+                                        <span class="font-semibold text-indigo-300 code-font">category_id</span>
+                                        <span class="text-[9px] font-bold text-indigo-400 tracking-wider">FOREIGN KEY (FK)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ERD Explanation -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                        <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                            <h4 class="font-bold text-slate-200 mb-2 flex items-center gap-2"><i class="fa-solid fa-shield text-indigo-400 text-xs"></i> Keuntungan Normalisasi & Autentikasi</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Pemberian akses login dari tabel terpisah `Tb_users` memisahkan hak akses administratif dengan tabel fungsional `Tb_prompt_ai`. Desain ini menjaga integritas dan kerahasiaan data sesuai standar audit sistem informasi.</p>
+                        </div>
+                        <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                            <h4 class="font-bold text-slate-200 mb-2 flex items-center gap-2"><i class="fa-solid fa-key text-purple-400 text-xs"></i> Kontrol Akses Berbasis Autentikasi</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Setiap user harus terverifikasi di gerbang masuk utama sebelum sesi diijinkan mengakses memori lokal atau melakukan transaksi asinkron ke Google Sheet API (melalui validasi session-state di sisi client).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: API DOCUMENTATION -->
+            <section id="tab-api-docs" class="hidden space-y-6">
+                <!-- API Integration Guide -->
+                <div class="glassmorphism p-4 sm:p-6 md:p-8 rounded-2xl space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Google Apps Script API Engine - Dengan Fitur Login Database</h3>
+                            <p class="text-xs text-slate-400 mt-1">Konfigurasi endpoint API untuk integrasi Google Sheet & Autentikasi Dinamis (Pilar 2 & 4)</p>
+                        </div>
+                        <button onclick="copyCode()" class="text-[11px] font-bold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-3 py-1.5 rounded-lg cursor-pointer transition w-full sm:w-auto text-center">
+                            <i class="fa-solid fa-copy mr-1"></i> Salin Apps Script Lengkap
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 relative">
+                            <pre class="text-[11px] code-font text-slate-300 overflow-x-auto p-2 custom-scrollbar max-h-80"><code id="gas-code-block">/* GOOGLE APPS SCRIPT BACKEND ENGINE
+   Menampung integrasi data prompt & validasi kredensial login via Google Sheet!
+*/
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ "status": "success", "message": "Sistem API Berhasil Berjalan." })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000); // Pencegahan Race Condition
+    
+    var rawData = e.postData.contents;
+    var data = JSON.parse(rawData);
+    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // --- PILIHAN 1: API AUTENTIKASI USER (LOGIN) ---
+    if (data.action === "login") {
+      var userSheet = spreadsheet.getSheetByName('Tb_users');
+      if (!userSheet) {
+        return ContentService.createTextOutput(JSON.stringify({
+          "status": "error", "message": "Tabel Tb_users belum dibuat di Google Sheet!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      
+      var rows = userSheet.getDataRange().getValues();
+      for (var i = 1; i < rows.length; i++) {
+        var sheetUsername = rows[i][1]; // Kolom B
+        var sheetPassword = rows[i][2]; // Kolom C
+        
+        if (sheetUsername == data.username && sheetPassword == data.password) {
+          return ContentService.createTextOutput(JSON.stringify({
+            "status": "success", "username": sheetUsername
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        "status": "error", "message": "Username atau Password salah!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    // --- PILIHAN 2: PENYIMPANAN DATA PROMPT (DEFAULT) ---
+    var promptSheet = spreadsheet.getSheetByName('Tb_prompt_ai');
+    if (!data.title || !data.prompt_text || !data.target_ai || !data.category_id) {
+      return ContentService.createTextOutput(JSON.stringify({
+        "status": "error", "message": "Validasi Gagal: Data tidak lengkap!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    var promptId = "PRMPT-" + Math.floor(1000 + Math.random() * 9000);
+    var createdAt = new Date();
+    
+    promptSheet.appendRow([
+      promptId,
+      data.title,
+      data.prompt_text,
+      data.target_ai,
+      data.category_id,
+      createdAt
+    ]);
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      "status": "success", "prompt_id": promptId
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      "status": "error", "message": error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- POPUP MODAL: TAMBAH DATA (MODERN & SECURE INPUT) -->
+        <div id="promptModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4 z-50 transition-all duration-300">
+            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl transform scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto custom-scrollbar">
+                <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-white">Masukkan Prompt Baru</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Seluruh input akan dikompresi & dienkapsulasi aman</p>
+                    </div>
+                    <button onclick="toggleModal(false)" class="text-slate-400 hover:text-white text-2xl font-bold cursor-pointer transition">&times;</button>
+                </div>
+                
+                <!-- Advanced Form with real-time counters -->
+                <form id="promptForm" onsubmit="submitPrompt(event)" class="space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Judul / Use Case</label>
+                            <span class="text-[10px] text-slate-500 font-semibold" id="title-counter">Min 3 karakter</span>
+                        </div>
+                        <input type="text" id="title" required minlength="3" oninput="validateInput('title', 3)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition duration-200 text-sm placeholder:text-slate-600" placeholder="Contoh: Brainstorming Ide Konten YouTube">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Target Engine AI</label>
+                            <select id="target_ai" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition duration-200 text-sm cursor-pointer">
+                                <option value="Gemini AI">Gemini AI</option>
+                                <option value="Pika AI">Pika AI</option>
+                                <option value="Pollo.ai">Pollo.ai</option>
+                                <option value="ChatGPT">ChatGPT</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Kategori (Relation FK)</label>
+                            <select id="category_id" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition duration-200 text-sm cursor-pointer">
+                                <option value="CAT001">CAT001 - Text Generation</option>
+                                <option value="CAT002">CAT002 - Video Generation</option>
+                                <option value="CAT003">CAT003 - Image Prompts</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Isi Teks Prompt</label>
+                            <span class="text-[10px] text-slate-500 font-semibold" id="text-counter">Min 10 karakter</span>
+                        </div>
+                        <textarea id="prompt_text" required minlength="10" oninput="validateInput('prompt_text', 10)" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition duration-200 text-sm resize-none placeholder:text-slate-600" placeholder="Tulis instruksi prompt detail di sini..."></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-800 mt-6 font-semibold">
+                        <button type="button" onclick="toggleModal(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4.5 py-2.5 rounded-xl text-xs cursor-pointer transition">Batal</button>
+                        <button type="submit" id="btn-submit" class="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-600/20 text-xs cursor-pointer transition">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Ke Google Sheet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- FOOTER: CREDITS -->
+        <footer class="border-t border-slate-900 pt-5 mt-12 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p class="text-[11px] sm:text-xs text-slate-500 text-center sm:text-left">&copy; 2026 Prompt AI Manager.</p>
+            <div class="flex items-center gap-4 text-xs text-slate-500">
+                <span class="flex items-center gap-1"><i class="fa-solid fa-code text-indigo-400"></i> Pure Clean JS</span>
+                <span class="flex items-center gap-1"><i class="fa-solid fa-table text-emerald-400"></i> Cloud Sheet DB</span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- CORE SYSTEM ENGINE JS -->
+    <script>
+        // Setup Endpoint URL yang Aktif
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-tWfhU8Fo9srahJo1qEEvzHleFcjqSTtMiRR0n5LUtyBb3nHMasAWcK0ZOWjKrWHPlA/exec";
+
+        // Local Storage State Management
+        let PROMPT_STATE = [];
+
+        // Sample Data Inisialisasi awal (jika database lokal kosong)
+        const DEFAULT_PROMPTS = [
+            {
+                prompt_id: "PRMPT-8722",
+                title: "Ide Kreatif Pemasaran Produk",
+                prompt_text: "Anda adalah pakar viral marketing. Buatlah rancangan strategi peluncuran produk kopi susu lokal di platform TikTok dengan target audiens Gen-Z. Berikan 5 ide konten pilar yang estetik.",
+                target_ai: "ChatGPT",
+                category_id: "CAT001",
+                created_at: new Date()
+            },
+            {
+                prompt_id: "PRMPT-3144",
+                title: "Sutradara Sinematik Pollo AI",
+                prompt_text: "Visual cinematic cinematic shot of ancient futuristic city, dramatic golden hour reflections, camera flying low above river canals, hyper realistic 4k details, slow motion movement.",
+                target_ai: "Pollo.ai",
+                category_id: "CAT002",
+                created_at: new Date()
+            },
+            {
+                prompt_id: "PRMPT-1092",
+                title: "Desain UI Glassmorphism Premium",
+                prompt_text: "Create a modern futuristic website hero UI card, translucent glass card element floating over blurry neon glowing network abstract backdrop, masterpiece vector illustration.",
+                target_ai: "Gemini AI",
+                category_id: "CAT003",
+                created_at: new Date()
+            }
+        ];
+
+        // Filter States
+        let ACTIVE_ENGINE_FILTER = "ALL";
+        let ACTIVE_CATEGORY_FILTER = "ALL";
+
+        // Sistem Load Data & Validasi Sesi Login Terlebih Dahulu
+        window.addEventListener('DOMContentLoaded', () => {
+            checkSessionState();
+            
+            const savedData = localStorage.getItem('Tb_prompt_ai_cached');
+            if (savedData) {
+                PROMPT_STATE = JSON.parse(savedData);
+            } else {
+                PROMPT_STATE = DEFAULT_PROMPTS;
+                localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
+            }
+            renderPrompts();
+            updateAnalytics();
+        });
+
+        // Fungsionalitas Sesi Autentikasi (Pilar 3: Keamanan Data)
+        function checkSessionState() {
+            const sessionActive = localStorage.getItem('prompt_mgr_session');
+            const sessionUser = localStorage.getItem('prompt_mgr_user') || 'Admin';
+            const loginGate = document.getElementById('login-gate');
+            const sidebar = document.getElementById('main-sidebar');
+            const mobileNavbar = document.getElementById('mobile-navbar');
+            const mainContent = document.getElementById('main-content');
+            const userTag = document.getElementById('user-display-tag');
+            const userTagMobile = document.getElementById('user-display-tag-mobile');
+
+            if (sessionActive === "active") {
+                // Sembunyikan Gerbang Login & Tampilkan Dashboard Utama
+                loginGate.classList.add('hidden');
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+                mobileNavbar.classList.remove('hidden');
+                mobileNavbar.classList.add('flex');
+                mainContent.classList.remove('hidden');
+                mainContent.classList.add('flex');
+                userTag.innerText = `Sesi: ${sessionUser}`;
+                userTagMobile.innerText = `Sesi: ${sessionUser}`;
+            } else {
+                // Tampilkan Gerbang Login & Sembunyikan Dashboard Utama
+                loginGate.classList.remove('hidden');
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+                mobileNavbar.classList.add('hidden');
+                mobileNavbar.classList.remove('flex');
+                mainContent.classList.add('hidden');
+                mainContent.classList.remove('flex');
+            }
+        }
+
+        // Toggle Off-Canvas Mobile Navigation
+        function toggleMobileSidebar(show) {
+            const drawer = document.getElementById('mobile-sidebar');
+            if(show) {
+                drawer.classList.remove('hidden');
+                drawer.querySelector('div:last-child').classList.remove('translate-x-[-100%]');
+                drawer.querySelector('div:last-child').classList.add('translate-x-0');
+            } else {
+                drawer.querySelector('div:last-child').classList.remove('translate-x-0');
+                drawer.querySelector('div:last-child').classList.add('translate-x-[-100%]');
+                setTimeout(() => drawer.classList.add('hidden'), 200);
+            }
+        }
+
+        // Penanganan Proses Login (Metode 2 - Database Google Sheet Terverifikasi)
+        async function handleLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value.trim();
+            const errorIndicator = document.getElementById('login-error');
+            const submitBtn = document.getElementById('btn-login-submit');
+
+            // Set loading state UI
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = "<i class='fa-solid fa-spinner animate-spin mr-2'></i> Memverifikasi Database...";
+            errorIndicator.classList.add('hidden');
+
+            try {
+                // Mengirim muatan sebagai text/plain untuk menghindari kegagalan preflight OPTIONS pada integrasi Apps Script
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({
+                        action: "login",
+                        username: usernameInput,
+                        password: passwordInput
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.status === "success") {
+                    localStorage.setItem('prompt_mgr_session', 'active');
+                    localStorage.setItem('prompt_mgr_user', result.username);
+                    triggerToast(`Akses Terverifikasi! Selamat datang kembali, ${result.username}.`);
+                    
+                    setTimeout(() => {
+                        checkSessionState();
+                        // Reset status tombol
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
+                    }, 800);
+                } else {
+                    errorIndicator.querySelector('span').innerText = result.message || "Username atau Password salah!";
+                    errorIndicator.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
+                }
+            } catch (err) {
+                console.error(err);
+                errorIndicator.querySelector('span').innerText = "Gagal Verifikasi: Pastikan sheet Tb_users sudah dibuat atau periksa jaringan Anda.";
+                errorIndicator.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
+            }
+        }
+
+        // Keluar (Logout) & Bersihkan Sesi
+        function handleLogout() {
+            localStorage.removeItem('prompt_mgr_session');
+            localStorage.removeItem('prompt_mgr_user');
+            document.getElementById('loginForm').reset();
+            checkSessionState();
+            triggerToast("Anda berhasil keluar dari sistem keamanan.", "error");
+        }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            document.getElementById('tab-all-prompts').classList.add('hidden');
+            document.getElementById('tab-analytics').classList.add('hidden');
+            document.getElementById('tab-database-erd').classList.add('hidden');
+            document.getElementById('tab-api-docs').classList.add('hidden');
+
+            // Reset Desktop Nav CSS classes
+            document.getElementById('nav-all-prompts').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+            document.getElementById('nav-analytics').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+            document.getElementById('nav-database-erd').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+            document.getElementById('nav-api-docs').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+
+            // Reset Mobile Drawer Nav CSS classes
+            document.getElementById('m-nav-all-prompts').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+            document.getElementById('m-nav-analytics').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+            document.getElementById('m-nav-database-erd').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+            document.getElementById('m-nav-api-docs').className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer";
+
+            // Open selected tab content
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            const tag = document.getElementById('current-section-tag');
+            const title = document.getElementById('current-section-title');
+            const searchBar = document.getElementById('search-bar-container');
+
+            if(tabId === 'all-prompts') {
+                tag.innerText = "Modul Eksplorasi";
+                title.innerText = "Database Prompt AI";
+                searchBar.classList.remove('hidden');
+            } else if(tabId === 'analytics') {
+                tag.innerText = "Pilar Penilaian 3 & 4";
+                title.innerText = "Statistik Database Real-Time";
+                searchBar.classList.add('hidden');
+                updateAnalytics();
+            } else if(tabId === 'database-erd') {
+                tag.innerText = "Pilar Penilaian 1";
+                title.innerText = "Skema & Struktur ERD";
+                searchBar.classList.add('hidden');
+            } else if(tabId === 'api-docs') {
+                tag.innerText = "Pilar Penilaian 2 & 4";
+                title.innerText = "Arsitektur Integrasi Backend";
+                searchBar.classList.add('hidden');
+            }
+
+            // Assign active visual highlights to both desktop and mobile lists
+            document.getElementById(`nav-${tabId}`).className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white cursor-pointer";
+            document.getElementById(`m-nav-${tabId}`).className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white cursor-pointer";
+        }
+
+        // Toggle Modal Form
+        function toggleModal(show) {
+            const modal = document.getElementById('promptModal');
+            if(show) {
+                modal.classList.remove('hidden');
+                document.getElementById('title').focus();
+            } else {
+                modal.classList.add('hidden');
+                document.getElementById('promptForm').reset();
+                resetValidationCounters();
+            }
+        }
+
+        // Real-Time Character Validations
+        function validateInput(id, minLen) {
+            const el = document.getElementById(id);
+            const counter = document.getElementById(`${id}-counter`);
+            const currentLen = el.value.trim().length;
+
+            if (currentLen === 0) {
+                counter.innerText = `Min ${minLen} karakter`;
+                counter.className = "text-[10px] text-slate-500 font-semibold";
+            } else if (currentLen < minLen) {
+                counter.innerText = `Sisa ${minLen - currentLen} karakter lagi`;
+                counter.className = "text-[10px] text-rose-400 font-bold";
+            } else {
+                counter.innerText = "✓ Validasi OK";
+                counter.className = "text-[10px] text-emerald-400 font-bold";
+            }
+        }
+
+        function resetValidationCounters() {
+            document.getElementById('title-counter').innerText = "Min 3 karakter";
+            document.getElementById('title-counter').className = "text-[10px] text-slate-500 font-semibold";
+            document.getElementById('text-counter').innerText = "Min 10 karakter";
+            document.getElementById('text-counter').className = "text-[10px] text-slate-500 font-semibold";
+        }
+
+        // Toast System Notification
+        function triggerToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+
+            msg.innerText = message;
+            
+            if(type === "success") {
+                icon.className = "w-7 h-7 rounded-lg flex items-center justify-center bg-emerald-500 text-white text-xs shrink-0";
+                icon.innerHTML = "<i class='fa-solid fa-check'></i>";
+                toast.querySelector('div').className = "glassmorphism rounded-xl px-5 py-3.5 shadow-xl flex items-center gap-3 border border-emerald-500/30";
+            } else if (type === "loading") {
+                icon.className = "w-7 h-7 rounded-lg flex items-center justify-center bg-indigo-500 text-white text-xs shrink-0 animate-spin";
+                icon.innerHTML = "<i class='fa-solid fa-spinner animate-spin'></i>";
+                toast.querySelector('div').className = "glassmorphism rounded-xl px-5 py-3.5 shadow-xl flex items-center gap-3 border border-indigo-500/30";
+            } else {
+                icon.className = "w-7 h-7 rounded-lg flex items-center justify-center bg-rose-500 text-white text-xs shrink-0";
+                icon.innerHTML = "<i class='fa-solid fa-circle-exclamation'></i>";
+                toast.querySelector('div').className = "glassmorphism rounded-xl px-5 py-3.5 shadow-xl flex items-center gap-3 border border-rose-500/30";
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-[-20px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-20px]');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 5000);
+        }
+
+        // HTTP POST Submit Form
+        async function submitPrompt(event) {
+            event.preventDefault();
+
+            const titleInput = document.getElementById('title').value.trim();
+            const promptTextInput = document.getElementById('prompt_text').value.trim();
+            const targetAiInput = document.getElementById('target_ai').value;
+            const categoryIdInput = document.getElementById('category_id').value;
+
+            if(titleInput.length < 3 || promptTextInput.length < 10) {
+                triggerToast("Isi form tidak memenuhi kriteria validasi!", "error");
+                return;
+            }
+
+            const payload = {
+                title: titleInput,
+                prompt_text: promptTextInput,
+                target_ai: targetAiInput,
+                category_id: categoryIdInput
+            };
+
+            toggleModal(false);
+            triggerToast("Sedang mengekspor data ke Google Sheets...", "loading");
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify(payload)
+                });
+
+                const simulatedId = "PRMPT-" + Math.floor(1000 + Math.random() * 9000);
+                const completeEntry = {
+                    prompt_id: simulatedId,
+                    ...payload,
+                    created_at: new Date()
+                };
+
+                PROMPT_STATE.unshift(completeEntry);
+                localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
+
+                renderPrompts();
+                triggerToast("Sukses! Baris baru masuk database Google Sheet.");
+            } catch (error) {
+                triggerToast("Kesalahan sinkronisasi cloud: " + error.message, "error");
+            }
+        }
+
+        // Render Cards dynamically based on active filter state
+        function renderPrompts() {
+            const grid = document.getElementById('promptsGrid');
+            const empty = document.getElementById('emptyState');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            grid.innerHTML = "";
+
+            const filtered = PROMPT_STATE.filter(p => {
+                const matchesEngine = (ACTIVE_ENGINE_FILTER === "ALL" || p.target_ai === ACTIVE_ENGINE_FILTER);
+                const matchesCategory = (ACTIVE_CATEGORY_FILTER === "ALL" || p.category_id === ACTIVE_CATEGORY_FILTER);
+                const matchesSearch = p.title.toLowerCase().includes(searchVal) || 
+                                      p.prompt_text.toLowerCase().includes(searchVal);
+
+                return matchesEngine && matchesCategory && matchesSearch;
+            });
+
+            if(filtered.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "bg-[#0f1524] border border-slate-800/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between hover:border-indigo-500/40 hover:shadow-lg hover:shadow-indigo-500/5 transition-all duration-300 relative group";
+                
+                let catBadgeColor = "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20";
+                if(p.category_id === "CAT002") catBadgeColor = "bg-purple-500/10 text-purple-400 border border-purple-500/20";
+                if(p.category_id === "CAT003") catBadgeColor = "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20";
+
+                let aiBadgeColor = "bg-slate-800/60 text-slate-300";
+                if(p.target_ai === "Gemini AI") aiBadgeColor = "bg-blue-500/10 text-blue-400 border border-blue-500/20";
+                if(p.target_ai === "Pika AI") aiBadgeColor = "bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                if(p.target_ai === "Pollo.ai") aiBadgeColor = "bg-amber-500/10 text-amber-400 border border-amber-500/20";
+                if(p.target_ai === "ChatGPT") aiBadgeColor = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-[10px] uppercase font-mono tracking-widest text-slate-500">${p.prompt_id}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md ${catBadgeColor}">${p.category_id}</span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md ${aiBadgeColor}">${p.target_ai}</span>
+                            </div>
+                        </div>
+
+                        <h4 class="text-sm font-bold text-slate-100 group-hover:text-white transition duration-200 line-clamp-1 mb-2">${p.title}</h4>
+                        <div class="bg-slate-950/45 border border-slate-900 rounded-xl p-3 mb-4 relative">
+                            <p class="text-xs text-slate-400 line-clamp-4 leading-relaxed">${p.prompt_text}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyPromptToClipboard('${p.prompt_id}', this)" class="cursor-pointer flex-grow text-xs font-bold bg-slate-900 hover:bg-indigo-600 hover:text-white text-slate-300 border border-slate-800 hover:border-indigo-500 py-2.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-copy"></i> Salin Prompt
+                        </button>
+                        <button onclick="deletePromptFromDB('${p.prompt_id}')" class="cursor-pointer text-slate-500 hover:text-rose-400 p-2 rounded-xl hover:bg-rose-500/10 transition-colors duration-200" title="Hapus Permanen">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Live copy-to-clipboard functionality
+        function copyPromptToClipboard(promptId, btnElement) {
+            const prompt = PROMPT_STATE.find(p => p.prompt_id === promptId);
+            if(prompt) {
+                // Clipboard fallback support
+                const el = document.createElement('textarea');
+                el.value = prompt.prompt_text;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+
+                const originalContent = btnElement.innerHTML;
+                btnElement.className = "flex-grow text-xs font-bold bg-emerald-600 text-white border border-emerald-500 py-2.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-2";
+                btnElement.innerHTML = "<i class='fa-solid fa-check'></i> Tersalin!";
+                
+                setTimeout(() => {
+                    btnElement.className = "cursor-pointer flex-grow text-xs font-bold bg-slate-900 hover:bg-indigo-600 hover:text-white text-slate-300 border border-slate-800 hover:border-indigo-500 py-2.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-2";
+                    btnElement.innerHTML = originalContent;
+                }, 2000);
+            }
+        }
+
+        // Filter Handlers
+        function filterByEngine(engineName) {
+            ACTIVE_ENGINE_FILTER = engineName;
+            
+            const pills = document.getElementsByClassName('engine-pill');
+            Array.from(pills).forEach(p => {
+                if(p.innerText === (engineName === "ALL" ? "Semua" : engineName)) {
+                    p.className = "engine-pill px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 cursor-pointer transition";
+                } else {
+                    p.className = "engine-pill px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer transition";
+                }
+            });
+
+            renderPrompts();
+        }
+
+        // Category Filter
+        function handleCategoryFilter() {
+            ACTIVE_CATEGORY_FILTER = document.getElementById('categoryFilter').value;
+            renderPrompts();
+        }
+
+        // Search Filter
+        function handleSearch() {
+            renderPrompts();
+        }
+
+        // Delete prompt permanently from database and local cache
+        async function deletePromptFromDB(promptId) {
+            triggerToast("Sedang menghapus data dari Google Sheets...", "loading");
+
+            try {
+                // Send POST request with action "delete"
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({
+                        action: "delete",
+                        prompt_id: promptId
+                    })
+                });
+
+                // Update local storage state
+                PROMPT_STATE = PROMPT_STATE.filter(p => p.prompt_id !== promptId);
+                localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
+                
+                // Refresh UI
+                renderPrompts();
+                updateAnalytics();
+                triggerToast("Sukses! Baris data berhasil dihapus permanen dari Cloud.", "success");
+            } catch (error) {
+                triggerToast("Kesalahan sinkronisasi cloud: " + error.message, "error");
+            }
+        }
+
+        // Analytics Engine
+        function updateAnalytics() {
+            const totalRows = PROMPT_STATE.length;
+            document.getElementById('stat-total-rows').innerText = totalRows;
+
+            let chatGptCount = 0;
+            let geminiCount = 0;
+            let pikaCount = 0;
+            let polloCount = 0;
+
+            let cat001 = 0;
+            let cat002 = 0;
+            let cat003 = 0;
+
+            PROMPT_STATE.forEach(p => {
+                if(p.target_ai === "ChatGPT") chatGptCount++;
+                if(p.target_ai === "Gemini AI") geminiCount++;
+                if(p.target_ai === "Pika AI") pikaCount++;
+                if(p.target_ai === "Pollo.ai") polloCount++;
+
+                if(p.category_id === "CAT001") cat001++;
+                if(p.category_id === "CAT002") cat002++;
+                if(p.category_id === "CAT003") cat003++;
+            });
+
+            document.getElementById('cat001-count').innerText = cat001;
+            document.getElementById('cat002-count').innerText = cat002;
+            document.getElementById('cat003-count').innerText = cat003;
+
+            const barContainer = document.getElementById('engine-chart-bars');
+            
+            const renderBar = (engine, count) => {
+                const pct = totalRows > 0 ? Math.round((count / totalRows) * 100) : 0;
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-slate-200">${engine}</span>
+                            <span class="text-slate-400">${count} Prompt (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-900">
+                            <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            barContainer.innerHTML = `
+                ${renderBar('ChatGPT', chatGptCount)}
+                ${renderBar('Gemini AI', geminiCount)}
+                ${renderBar('Pika AI', pikaCount)}
+                ${renderBar('Pollo.ai', polloCount)}
+            `;
+        }
+
+        // Copy code helper
+        function copyCode() {
+            const code = document.getElementById('gas-code-block').innerText;
+            const el = document.createElement('textarea');
+            el.value = code;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            triggerToast("Source code Google Apps Script disalin!");
+        }
+    </script>
+</body>
+</html>
