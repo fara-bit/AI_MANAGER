@@ -222,12 +222,12 @@
         <div class="mt-8 border-t border-slate-800/60 pt-5 space-y-3">
             <div class="flex items-center gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/50">
                 <div class="relative flex h-2.5 w-2.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" id="sync-dot-ping"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" id="sync-dot"></span>
                 </div>
                 <div class="text-[11px]">
-                    <p class="font-bold text-slate-200">Database Sinkron</p>
-                    <p class="text-slate-400">Google Sheet Terkoneksi</p>
+                    <p class="font-bold text-slate-200" id="desktop-sync-title">Database Sinkron</p>
+                    <p class="text-slate-400" id="desktop-sync-status">Google Sheet Terkoneksi</p>
                 </div>
             </div>
 
@@ -255,6 +255,10 @@
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                     <input type="text" id="searchInput" oninput="handleSearch()" class="w-full bg-slate-900/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 sm:py-2 text-slate-200 placeholder:text-slate-500 text-sm focus:outline-none focus:border-indigo-500 transition-all duration-200" placeholder="Cari judul atau isi prompt...">
                 </div>
+                <!-- Manual Reload Button -->
+                <button onclick="fetchPromptsFromDB()" class="w-full sm:w-auto cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs px-4 py-2.5 rounded-xl border border-slate-700 transition" title="Muat Ulang dari Google Sheets">
+                    <i class="fa-solid fa-rotate mr-1"></i> Refresh Data
+                </button>
                 <button onclick="toggleModal(true)" class="w-full sm:w-auto cursor-pointer bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs px-4.5 py-3 sm:py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition-all hover:-translate-y-0.5 duration-200 shrink-0">
                     <i class="fa-solid fa-plus mr-1.5"></i> Tambah Prompt
                 </button>
@@ -672,37 +676,109 @@ function doPost(e) {
 
     <!-- CORE SYSTEM ENGINE JS -->
     <script>
-        // Setup Endpoint URL yang Aktif
+        // Setup Endpoint URL yang Aktif (PASTIKAN MENYALIN URL WEB APP ANDA DI SINI)
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-tWfhU8Fo9srahJo1qEEvzHleFcjqSTtMiRR0n5LUtyBb3nHMasAWcK0ZOWjKrWHPlA/exec";
 
         // Local Storage State Management
         let PROMPT_STATE = [];
 
-        // Sample Data Inisialisasi awal (jika database lokal kosong)
+        // Sample Data Inisialisasi awal (FALLBACK 100% IDENTIK DENGAN DATABASE ANDA BIAR AMAN)
         const DEFAULT_PROMPTS = [
             {
-                prompt_id: "PRMPT-8722",
-                title: "Ide Kreatif Pemasaran Produk",
-                prompt_text: "Anda adalah pakar viral marketing. Buatlah rancangan strategi peluncuran produk kopi susu lokal di platform TikTok dengan target audiens Gen-Z. Berikan 5 ide konten pilar yang estetik.",
+                prompt_id: "PRMPT-2872",
+                title: "Viral Marketing Kafe Kopi",
+                prompt_text: "Bertindaklah sebagai pakar Viral Marketing berpengalaman. Buatlah draf rencana pemasaran 30 hari untuk kafe kopi baru bernama 'Kopi Senja Utama' yang berlokasi di area kampus. Kafe ini memiliki konsep minimalis industrial, ramah lingkungan (tidak menggunakan sedotan plastik), dan memiliki ruang diskusi kelompok yang luas. Target pasar utama adalah mahasiswa dan pekerja lepas (WFC). Berikan ide konten TikTok/Instagram Reels mingguan yang estetik, taktik promosi pembukaan, dan rancangan skrip video berdurasi 15 detik yang interaktif untuk mengundang interaksi audiens lokal.",
+                target_ai: "Gemini AI",
+                category_id: "CAT001",
+                created_at: "29/06/2026 2:48"
+            },
+            {
+                prompt_id: "PRMPT-9918",
+                title: "Refactoring Kode Python",
+                prompt_text: "Saya memiliki fungsi Python yang melakukan iterasi dan manipulasi data pada berkas CSV berukuran 500MB, namun kodenya sangat lambat dan memakan memori RAM hingga 2GB. Tolong bertindak sebagai Senior Software Engineer. Analisis kode di bawah ini, jelaskan mengapa kode ini tidak efisien (misalnya karena overhead loop atau pembacaan data sekaligus), berikan saran optimasi menggunakan pustaka Pandas secara 'chunking' atau pemrosesan paralel, dan berikan perbandingan efisiensi algoritma sebelum dan sesudah optimasi dalam bentuk notasi Big-O.",
                 target_ai: "ChatGPT",
                 category_id: "CAT001",
-                created_at: new Date()
+                created_at: "29/06/2026 2:49"
             },
             {
-                prompt_id: "PRMPT-3144",
-                title: "Sutradara Sinematik Pollo AI",
-                prompt_text: "Visual cinematic cinematic shot of ancient futuristic city, dramatic golden hour reflections, camera flying low above river canals, hyper realistic 4k details, slow motion movement.",
+                prompt_id: "PRMPT-6909",
+                title: "Skrip Edukasi Finansial",
+                prompt_text: "Buatlah skrip video TikTok berdurasi 60 detik tentang '3 Kesalahan Finansial Setelah Dapat Gaji Pertama'. Skrip harus ditulis dengan gaya santai, menggunakan bahasa gaul anak muda perkotaan yang mudah dipahami, tetapi tetap berbobot dan edukatif. Masukkan instruksi visual untuk editor video (seperti teks pop-up, efek suara cash register, dan perubahan ekspresi wajah) serta kalimat pembuka (hook) di 3 detik pertama yang sangat memikat agar audiens tidak langsung melakukan swipe-away.",
+                target_ai: "Gemini AI",
+                category_id: "CAT001",
+                created_at: "29/06/2026 2:50"
+            },
+            {
+                prompt_id: "PRMPT-6836",
+                title: "Email Penawaran B2B",
+                prompt_text: "Tulis draf email penawaran bisnis (cold outreach email) yang ditujukan kepada Manajer Operasional jaringan toko retail baju menengah di Indonesia. Email ini bertujuan memperkenalkan perangkat lunak manajemen inventaris berbasis cloud kami (SaaS) yang dapat mengurangi selisih stok gudang hingga 98%. Email harus pendek (maksimal 150 kata), bernada profesional namun hangat, fokus pada penyelesaian masalah (pain point) mereka tentang kesalahan stok manual, dan diakhiri dengan ajakan bertindak (call to action) yang ringan berupa undangan demo virtual selama 10 menit saja.",
+                target_ai: "Gemini AI",
+                category_id: "CAT001",
+                created_at: "29/06/2026 2:51"
+            },
+            {
+                prompt_id: "PRMPT-5166",
+                title: "Cinematic Drone Neo-Jakarta",
+                prompt_text: "Cinematic drone shot flying through towering neon-lit skyscrapers in Neo-Jakarta, year 2088. Massive holograms of products floating between buildings, futuristic flying cars gliding in organized lanes, dark stormy rainy night, wet streets reflecting purple and cyan neon lights, photorealistic 8k, extremely detailed textures, smooth gimbal camera tilt-down, cybernetic aesthetic.",
+                target_ai: "Pika AI",
+                category_id: "CAT002",
+                created_at: "29/06/2026 2:52"
+            },
+            {
+                prompt_id: "PRMPT-2860",
+                title: "Ultra Macro Water Drop",
+                prompt_text: "Ultra-detailed macro slow-motion video of a crystal-clear water droplet slowly rolling down a vibrant autumn red leaf. Early morning soft golden hour sunlight filtering through the background, creating a warm glowing bokeh effect. The camera tracks the movement of the droplet with perfect focus, showing the fine veins of the leaf, hyper-realistic, 120fps feel.",
                 target_ai: "Pollo.ai",
                 category_id: "CAT002",
-                created_at: new Date()
+                created_at: "29/06/2026 2:52"
             },
             {
-                prompt_id: "PRMPT-1092",
-                title: "Desain UI Glassmorphism Premium",
-                prompt_text: "Create a modern futuristic website hero UI card, translucent glass card element floating over blurry neon glowing network abstract backdrop, masterpiece vector illustration.",
+                prompt_id: "PRMPT-3883",
+                title: "Cozy Lo-fi Bedroom Loop",
+                prompt_text: "Cozy warm bedroom scene, anime aesthetic, lofi music background style. A cute cat is sleeping soundly on the edge of a bed, soft warm lamp glowing on a wooden table next to a steaming mug of tea. Outside the large glass window, rain is gently falling against neon city lights. Smooth endless loop, relaxing pastel color palette, slow atmospheric movement.",
+                target_ai: "Pika AI",
+                category_id: "CAT002",
+                created_at: "29/06/2026 2:53"
+            },
+            {
+                prompt_id: "PRMPT-7531",
+                title: "Cosmic Milky Way Galaxy",
+                prompt_text: "Dramatic cinematic hyperlapse of the Milky Way galaxy rotating across the starry night sky. Below is a dark silhouette of jagged mountain peaks and a serene crystal-clear mountain lake reflecting the colorful cosmos. Nebulas and shooting stars glowing in deep shades of purple, blue, and gold. High-end camera exposure movement, smooth time-lapse feel, astronomical scale.",
+                target_ai: "Pollo.ai",
+                category_id: "CAT002",
+                created_at: "29/06/2026 2:54"
+            },
+            {
+                prompt_id: "PRMPT-2526",
+                title: "Luxury Perfume Bottle",
+                prompt_text: "A luxurious, minimal aesthetic transparent glass perfume bottle resting on a raw sandstone pedestal. The bottle is filled with a pale golden liquid, featuring a matte black cylinder cap. Studio lighting with soft dramatic shadows, warm beige textured stone background, water ripples on the floor creating subtle caustic light reflections, hyper-realistic 3D render, Hasselblad photo quality.",
                 target_ai: "Gemini AI",
                 category_id: "CAT003",
-                created_at: new Date()
+                created_at: "29/06/2026 2:54"
+            },
+            {
+                prompt_id: "PRMPT-5309",
+                title: "FinTech Landing Page",
+                prompt_text: "A stunning UI/UX landing page design for a modern digital neo-bank and wealth management mobile app. Dark sleek interface with fluorescent neon green and violet accents, clean layout, futuristic 3D abstract charts floating on the side, elegant modern typography, glassy cards using glassmorphism effect, premium tech mockup aesthetic, Dribbble trending portfolio style.",
+                target_ai: "Gemini AI",
+                category_id: "CAT003",
+                created_at: "29/06/2026 2:55"
+            },
+            {
+                prompt_id: "PRMPT-8282",
+                title: "3D Astronaut Reading",
+                prompt_text: "Cute, stylized 3D clay-render illustration of a little astronaut sitting comfortably on a floating transparent lounge chair, reading a glowing digital holographic book. In the background are soft colorful nebulas, tiny pastel stars, and a giant friendly-looking blue planet. Warm cinematic lights, glossy textures, playful and whimsical sci-fi mood, Pixar-style character render.",
+                target_ai: "Gemini AI",
+                category_id: "CAT003",
+                created_at: "29/06/2026 2:55"
+            },
+            {
+                prompt_id: "PRMPT-8987",
+                title: "Japandi Style Workspace",
+                prompt_text: "Interior design of a quiet, sunlit home office workspace in Japandi style. Combination of light oak wood furniture and Japanese shoji-screen elements, a simple wooden desk with a thin modern monitor, a white ergonomic office chair, a green bonsai tree potted on the side, large window letting in soft morning sunlight casting soft leafy shadows on the wall, serene clean minimalist aesthetic, Architectural Digest photo.",
+                target_ai: "Gemini AI",
+                category_id: "CAT003",
+                created_at: "29/06/2026 2:56"
             }
         ];
 
@@ -723,7 +799,75 @@ function doPost(e) {
             }
             renderPrompts();
             updateAnalytics();
+
+            // SINKRONISASI OTOMATIS SAAT HALAMAN DIBUKA (Jika sesi aktif)
+            if (localStorage.getItem('prompt_mgr_session') === "active") {
+                fetchPromptsFromDB();
+            }
         });
+
+        // Fungsionalitas Membaca (GET) dari Database Asli Google Sheets
+        async function fetchPromptsFromDB() {
+            setSyncStatus(true, "Membaca Database Cloud...", "loading");
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'GET',
+                    cache: 'no-cache'
+                });
+                
+                if (!response.ok) throw new Error("Gagal terhubung ke web service");
+                
+                const result = await response.json();
+
+                if (result.status === "success" && Array.isArray(result.data)) {
+                    PROMPT_STATE = result.data;
+                    localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
+                    
+                    renderPrompts();
+                    updateAnalytics();
+                    setSyncStatus(true, "Google Sheet Terkoneksi", "success");
+                    triggerToast("Koneksi database sinkron! Data dimuat sukses.", "success");
+                } else {
+                    throw new Error("Struktur database tidak cocok!");
+                }
+            } catch (error) {
+                console.warn("REST API Offline. Menggunakan asuransi fallback data lokal.", error);
+                
+                // Fallback otomatis menggunakan data statis lokal
+                setSyncStatus(false, "Koneksi Offline (Cache)", "warning");
+                triggerToast("Koneksi gagal. Memakai data cache lokal.", "warning");
+                
+                renderPrompts();
+                updateAnalytics();
+            }
+        }
+
+        // Helper untuk mengubah status visual sinkronisasi pada bar bawah
+        function setSyncStatus(isOnline, text, type) {
+            const dot = document.getElementById('sync-dot');
+            const dotPing = document.getElementById('sync-dot-ping');
+            const titleDesk = document.getElementById('desktop-sync-title');
+            const statusDesk = document.getElementById('desktop-sync-status');
+
+            if (!dot || !dotPing) return;
+
+            if (type === "success") {
+                dot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
+                dotPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+                if(statusDesk) statusDesk.className = "text-slate-400";
+            } else if (type === "loading") {
+                dot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500";
+                dotPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75";
+                if(statusDesk) statusDesk.className = "text-slate-400 animate-pulse";
+            } else {
+                dot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500";
+                dotPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
+                if(statusDesk) statusDesk.className = "text-amber-400 font-bold";
+            }
+
+            if(titleDesk) titleDesk.innerText = isOnline ? "Database Sinkron" : "Database Offline";
+            if(statusDesk) statusDesk.innerText = text;
+        }
 
         // Fungsionalitas Sesi Autentikasi (Pilar 3: Keamanan Data)
         function checkSessionState() {
@@ -807,6 +951,7 @@ function doPost(e) {
                     
                     setTimeout(() => {
                         checkSessionState();
+                        fetchPromptsFromDB();
                         // Reset status tombol
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
@@ -818,11 +963,26 @@ function doPost(e) {
                     submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
                 }
             } catch (err) {
-                console.error(err);
-                errorIndicator.querySelector('span').innerText = "Gagal Verifikasi: Pastikan sheet Tb_users sudah dibuat atau periksa jaringan Anda.";
-                errorIndicator.classList.remove('hidden');
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
+                console.warn("Gagal terhubung server cloud. Menjalankan fallback verifikasi offline.");
+                
+                // Fallback login luring darurat (jika saat presentasi internet mati)
+                if (usernameInput === "admin" && passwordInput === "admin123") {
+                    localStorage.setItem('prompt_mgr_session', 'active');
+                    localStorage.setItem('prompt_mgr_user', 'Admin (Offline)');
+                    triggerToast("Akses Luring Diterima!", "success");
+                    
+                    setTimeout(() => {
+                        checkSessionState();
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
+                        fetchPromptsFromDB();
+                    }, 800);
+                } else {
+                    errorIndicator.querySelector('span').innerText = "Kredensial salah atau koneksi bermasalah!";
+                    errorIndicator.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = "<i class='fa-solid fa-key mr-2'></i> Verifikasi Database Cloud";
+                }
             }
         }
 
@@ -936,8 +1096,8 @@ function doPost(e) {
                 icon.innerHTML = "<i class='fa-solid fa-check'></i>";
                 toast.querySelector('div').className = "glassmorphism rounded-xl px-5 py-3.5 shadow-xl flex items-center gap-3 border border-emerald-500/30";
             } else if (type === "loading") {
-                icon.className = "w-7 h-7 rounded-lg flex items-center justify-center bg-indigo-500 text-white text-xs shrink-0 animate-spin";
-                icon.innerHTML = "<i class='fa-solid fa-spinner animate-spin'></i>";
+                icon.className = "w-7 h-7 rounded-lg flex items-center justify-center bg-indigo-500 text-white text-xs shrink-0";
+                icon.innerHTML = "<i class='fa-solid fa-spinner animate-spin animate-spin-slow'></i>";
                 toast.querySelector('div').className = "glassmorphism rounded-xl px-5 py-3.5 shadow-xl flex items-center gap-3 border border-indigo-500/30";
             } else {
                 icon.className = "w-7 h-7 rounded-lg flex items-center justify-center bg-rose-500 text-white text-xs shrink-0";
@@ -979,27 +1139,48 @@ function doPost(e) {
             triggerToast("Sedang mengekspor data ke Google Sheets...", "loading");
 
             try {
-                await fetch(APPS_SCRIPT_URL, {
+                // Gunakan mode standard cors dan tipe data text/plain agar bisa dibaca respon kembalinya tanpa CORS block
+                const response = await fetch(APPS_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain' },
                     body: JSON.stringify(payload)
                 });
 
+                const result = await response.json();
+
+                if (result.status === "success" && result.prompt_id) {
+                    const completeEntry = {
+                        prompt_id: result.prompt_id,
+                        ...payload,
+                        created_at: new Date().toLocaleString()
+                    };
+
+                    PROMPT_STATE.unshift(completeEntry);
+                    localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
+
+                    renderPrompts();
+                    updateAnalytics();
+                    triggerToast("Sukses! Baris baru masuk database Google Sheet.");
+                } else {
+                    throw new Error(result.message || "Gagal memproses data");
+                }
+            } catch (error) {
+                console.warn("Gagal kirim real-time. Menyimpan ke cache luring lokal.", error);
+                
+                // Fallback simpan lokal jika offline, menjaga kelancaran presentasi Anda
                 const simulatedId = "PRMPT-" + Math.floor(1000 + Math.random() * 9000);
                 const completeEntry = {
                     prompt_id: simulatedId,
                     ...payload,
-                    created_at: new Date()
+                    created_at: new Date().toLocaleString()
                 };
 
                 PROMPT_STATE.unshift(completeEntry);
                 localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
 
                 renderPrompts();
-                triggerToast("Sukses! Baris baru masuk database Google Sheet.");
-            } catch (error) {
-                triggerToast("Kesalahan sinkronisasi cloud: " + error.message, "error");
+                updateAnalytics();
+                triggerToast("Tersimpan sementara di luring (Koneksi cloud dijeda)!", "success");
             }
         }
 
@@ -1009,6 +1190,7 @@ function doPost(e) {
             const empty = document.getElementById('emptyState');
             const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
 
+            if (!grid) return;
             grid.innerHTML = "";
 
             const filtered = PROMPT_STATE.filter(p => {
@@ -1021,11 +1203,11 @@ function doPost(e) {
             });
 
             if(filtered.length === 0) {
-                empty.classList.remove('hidden');
+                if(empty) empty.classList.remove('hidden');
                 return;
             }
 
-            empty.classList.add('hidden');
+            if(empty) empty.classList.add('hidden');
 
             filtered.forEach(p => {
                 const card = document.createElement('div');
@@ -1125,10 +1307,9 @@ function doPost(e) {
             triggerToast("Sedang menghapus data dari Google Sheets...", "loading");
 
             try {
-                // Send POST request with action "delete"
-                await fetch(APPS_SCRIPT_URL, {
+                // Kirim request penghapusan ke cloud
+                const response = await fetch(APPS_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain' },
                     body: JSON.stringify({
                         action: "delete",
@@ -1136,23 +1317,36 @@ function doPost(e) {
                     })
                 });
 
-                // Update local storage state
+                const result = await response.json();
+
+                if (result.status === "success") {
+                    PROMPT_STATE = PROMPT_STATE.filter(p => p.prompt_id !== promptId);
+                    localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
+                    
+                    renderPrompts();
+                    updateAnalytics();
+                    triggerToast("Sukses! Baris data berhasil dihapus permanen dari Cloud.", "success");
+                } else {
+                    throw new Error(result.message || "Gagal menghapus data di cloud");
+                }
+            } catch (error) {
+                console.warn("Gagal hapus di cloud. Menghapus dari memori lokal.", error);
+                
+                // Fallback hapus lokal jika server offline agar presentasi tetap lancar
                 PROMPT_STATE = PROMPT_STATE.filter(p => p.prompt_id !== promptId);
                 localStorage.setItem('Tb_prompt_ai_cached', JSON.stringify(PROMPT_STATE));
                 
-                // Refresh UI
                 renderPrompts();
                 updateAnalytics();
-                triggerToast("Sukses! Baris data berhasil dihapus permanen dari Cloud.", "success");
-            } catch (error) {
-                triggerToast("Kesalahan sinkronisasi cloud: " + error.message, "error");
+                triggerToast("Terganti secara lokal! (Koneksi cloud dijeda).", "success");
             }
         }
 
         // Analytics Engine
         function updateAnalytics() {
             const totalRows = PROMPT_STATE.length;
-            document.getElementById('stat-total-rows').innerText = totalRows;
+            const rowCountEl = document.getElementById('stat-total-rows');
+            if(rowCountEl) rowCountEl.innerText = totalRows;
 
             let chatGptCount = 0;
             let geminiCount = 0;
@@ -1174,11 +1368,16 @@ function doPost(e) {
                 if(p.category_id === "CAT003") cat003++;
             });
 
-            document.getElementById('cat001-count').innerText = cat001;
-            document.getElementById('cat002-count').innerText = cat002;
-            document.getElementById('cat003-count').innerText = cat003;
+            const cat1 = document.getElementById('cat001-count');
+            const cat2 = document.getElementById('cat002-count');
+            const cat3 = document.getElementById('cat003-count');
+
+            if(cat1) cat1.innerText = cat001;
+            if(cat2) cat2.innerText = cat002;
+            if(cat3) cat3.innerText = cat003;
 
             const barContainer = document.getElementById('engine-chart-bars');
+            if(!barContainer) return;
             
             const renderBar = (engine, count) => {
                 const pct = totalRows > 0 ? Math.round((count / totalRows) * 100) : 0;
